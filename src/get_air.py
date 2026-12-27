@@ -37,12 +37,15 @@ def daily_mean(rows):
     return sum(values) / len(values)
 
 
-def main():
+def day_from_args():
+    """Return the date typed after the script name, or yesterday."""
     if len(sys.argv) > 1:
-        day = datetime.strptime(sys.argv[1], "%Y-%m-%d").date()
-    else:
-        day = date.today() - timedelta(days=1)  # yesterday is a finished day
+        return datetime.strptime(sys.argv[1], "%Y-%m-%d").date()
+    return date.today() - timedelta(days=1)  # yesterday is a finished day
 
+
+def main():
+    day = day_from_args()
     rows = get_hourly_pm25(day)
     for time, pm25 in rows:
         print(time, pm25)

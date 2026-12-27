@@ -4,13 +4,18 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** step 1 of the roadmap is done. A Python script gets one day of hourly PM2.5 and says if the day was above the guideline. Nothing is saved and nothing is predicted yet.
+**Status:** step 1 of the roadmap is done and step 2 has started. Python scripts get one day of hourly PM2.5, say if the day was above the guideline, and save the hours in Postgres. The full history is not loaded yet and nothing is predicted yet.
 
 ## Run it
 
+You need Python 3 and Docker Desktop.
+
 ```bash
 pip3 install -r requirements.txt
-python3 src/get_air.py 2026-01-15   # no date = yesterday
+cp .env.example .env                 # database settings, only for your computer
+docker compose up -d --wait          # start Postgres
+python3 src/get_air.py 2026-01-15    # show one day (no date = yesterday)
+python3 src/save_air.py 2026-01-15   # save one day in the table raw_air_hourly
 ```
 
 ## Data
