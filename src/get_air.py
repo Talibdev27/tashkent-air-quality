@@ -13,17 +13,21 @@ URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 WHO_DAILY_LIMIT = 15  # µg/m³, World Health Organization daily guideline
 
 
-def get_hourly_pm25(day):
-    """Return a list of (time, pm2_5) pairs for one day (a date object)."""
+def get_hourly_pm25(first_day, last_day=None):
+    """Return a list of (time, pm2_5) pairs, from first_day to last_day.
+
+    Both are date objects. With no last_day, get only first_day.
+    """
+    last_day = last_day or first_day
     params = {
         "latitude": 41.31,
         "longitude": 69.24,
         "hourly": "pm2_5",
-        "start_date": day.isoformat(),
-        "end_date": day.isoformat(),
+        "start_date": first_day.isoformat(),
+        "end_date": last_day.isoformat(),
         "timezone": "Asia/Tashkent",
     }
-    response = requests.get(URL, params=params, timeout=30)
+    response = requests.get(URL, params=params, timeout=60)
     response.raise_for_status()  # stop here if the API returned an error
     hourly = response.json()["hourly"]
     return list(zip(hourly["time"], hourly["pm2_5"]))

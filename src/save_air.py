@@ -7,6 +7,7 @@ import os
 
 import psycopg2
 from dotenv import load_dotenv
+from psycopg2.extras import execute_values
 
 from get_air import day_from_args, get_hourly_pm25
 
@@ -21,7 +22,7 @@ CREATE TABLE IF NOT EXISTS raw_air_hourly (
 # If the hour is already saved, update it instead of adding a second row.
 UPSERT = """
 INSERT INTO raw_air_hourly (measured_at, pm2_5)
-VALUES (%s, %s)
+VALUES %s
 ON CONFLICT (measured_at) DO UPDATE SET pm2_5 = EXCLUDED.pm2_5
 """
 
@@ -41,7 +42,7 @@ def save_rows(conn, rows):
     """Create the table if needed, then save (time, pm2_5) pairs."""
     with conn, conn.cursor() as cur:  # commit if all is OK, undo if not
         cur.execute(CREATE_TABLE)
-        cur.executemany(UPSERT, rows)
+        execute_values(cur, UPSERT, rows, page_size=1000)  # 1000 rows per message
 
 
 def main():
