@@ -1,0 +1,14 @@
+name: tashkent_air
+version: "1.0.0"
+config-version: 2
+profile: tashkent_air
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+vars:
+  who_daily_limit: 15  # µg/m³, World Health Organization daily guideline
+
+models:
+  tashkent_air:
+    +materialized: table

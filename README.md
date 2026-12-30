@@ -4,7 +4,7 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** steps 1 to 3 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. The two tables are not joined yet, and nothing is predicted yet.
+**Status:** steps 1 to 3 of the roadmap are done, and step 4 is started. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt turns the hourly air data into one clean, tested row per day (`analytics.air_daily`). The weather is not joined yet, and nothing is predicted yet.
 
 ## Run it
 
@@ -19,6 +19,7 @@ python3 src/save_air.py 2026-01-15   # save one day in the table raw_air_hourly
 python3 src/load_history.py          # save all days, from 2022-08-04 until yesterday
 python3 src/get_weather.py 2026-01-15  # show the weather of one day
 python3 src/load_weather.py          # save the weather of all the same days
+docker compose run --rm dbt build    # make the clean daily table and test it
 ```
 
 ## Data

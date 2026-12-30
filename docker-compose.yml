@@ -17,5 +17,21 @@ services:
       timeout: 3s
       retries: 10
 
+  dbt:  # not always running: start it with  docker compose run --rm dbt build
+    build: ./dbt
+    profiles: ["tools"]  # so "docker compose up" does not start it
+    environment:
+      DBT_PROFILES_DIR: /dbt
+      DB_HOST: postgres  # the name of the service above
+      DB_PORT: 5432      # the port inside Docker, not the Mac port
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./dbt:/dbt
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:

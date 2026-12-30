@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: public
+    tables:
+      - name: raw_air_hourly
+        description: Hourly PM2.5 from Open-Meteo (an atmosphere model, not a street sensor).
+
+models:
+  - name: air_daily
+    description: One row per day, with the daily mean PM2.5 and the answer we want to predict.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+      - name: hours_measured
+        description: How many hours have a number. A complete day has 24.
+        data_tests: [not_null]
+      - name: pm2_5_mean
+        description: Daily mean in µg/m³. NULL if any hour is missing.
+      - name: is_unhealthy
+        description: True if the mean is above the WHO daily guideline (15). NULL if there is no mean.
