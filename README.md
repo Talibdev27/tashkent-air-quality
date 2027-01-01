@@ -4,7 +4,7 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** steps 1 to 4 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). Step 5 has started: there are two first charts. Nothing is predicted yet.
+**Status:** steps 1 to 5 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). There are two first charts, and a comparison with a real sensor (`analytics.model_vs_sensor_daily`). Nothing is predicted yet.
 
 ## Run it
 
@@ -19,6 +19,7 @@ python3 src/save_air.py 2026-01-15   # save one day in the table raw_air_hourly
 python3 src/load_history.py          # save all days, from 2022-08-04 until yesterday
 python3 src/get_weather.py 2026-01-15  # show the weather of one day
 python3 src/load_weather.py          # save the weather of all the same days
+python3 src/load_sensor.py           # save a real sensor's hours, to compare (until 2025-03-04)
 docker compose run --rm dbt build    # make the clean daily tables and test them
 python3 src/make_charts.py           # draw the charts in docs/charts/
 ```
@@ -29,13 +30,28 @@ python3 src/make_charts.py           # draw the charts in docs/charts/
 
 From October to March, about 3 of 4 days or more are unhealthy. In July and August it is about 1 of 7 or 8.
 
+## Model numbers and a real sensor
+
+742 days, from 2022-10-29 to 2025-02-25, have both numbers:
+
+| | Atmosphere model | Real sensor |
+|---|---|---|
+| Mean PM2.5 | 18.8 µg/m³ | 39.4 µg/m³ |
+| Unhealthy days | 422 (57%) | 583 (79%) |
+
+They give the same answer (unhealthy or not) on 69% of these days. The model numbers are about half of the sensor numbers, and they miss 194 of the 583 days that the sensor calls unhealthy. So a forecast made from the model numbers says what the **model** will show, and the real air can be worse.
+
+The sensor is one point, about 7 km from our model point, and its public files stop on 2025-03-04.
+
 ## Data
 
 [Open-Meteo](https://open-meteo.com/) air quality and weather APIs: free, no key. Hourly PM2.5 for Tashkent starts on 2022-08-04.
 
-**Limit:** these PM2.5 numbers come from a computer model of the atmosphere, not from a street sensor. The weather numbers also come from weather models, not from one weather station.
+[OpenAQ](https://openaq.org/) public archive, station 8881: hourly PM2.5 from a real sensor in Tashkent, free, no key. Used only for the comparison.
 
-**Known problem:** from 2022-12-13 17:00 to 2022-12-16 04:00 (60 hours) the PM2.5 values are almost 0. This is very probably a data mistake ([chart](docs/charts/strange_week_2022_12.png)). The raw table keeps them, but dbt marks them as missing ([list](dbt/seeds/known_bad_hours.csv)), so 4 days have no daily mean. A test looks for new cases like this.
+**Limit:** the Open-Meteo PM2.5 numbers come from a computer model of the atmosphere, not from a street sensor. The weather numbers also come from weather models, not from one weather station.
+
+**Known problem:** from 2022-12-13 17:00 to 2022-12-16 04:00 (60 hours) the PM2.5 values are almost 0. This is a data mistake: the real sensor shows a mean of 58.5 in the same hours ([chart](docs/charts/strange_week_2022_12.png)). The raw table keeps them, but dbt marks them as missing ([list](dbt/seeds/known_bad_hours.csv)), so 4 days have no daily mean. A test looks for new cases like this.
 
 ## Roadmap
 

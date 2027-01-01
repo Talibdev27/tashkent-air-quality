@@ -8,6 +8,8 @@ sources:
         description: Hourly PM2.5 from Open-Meteo (an atmosphere model, not a street sensor).
       - name: raw_weather_daily
         description: Daily weather from Open-Meteo (weather models, not one weather station).
+      - name: raw_sensor_hourly
+        description: Hourly PM2.5 from a real sensor (OpenAQ station 8881), until 2025-03-04. -999 means no reading.
 
 models:
   - name: air_hourly
@@ -47,4 +49,15 @@ models:
         data_tests: [not_null]
       - name: precipitation_mm
         description: Rain and snow in mm. 0 means a dry day; NULL means we do not know.
+        data_tests: [not_null]
+
+  - name: model_vs_sensor_daily
+    description: Days with both numbers, to check how close the atmosphere model is to a real sensor.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+      - name: sensor_hours
+        description: How many hours the sensor has a reading. At least 18 here.
+      - name: sensor_mean
+        description: Daily mean of the sensor in µg/m³.
         data_tests: [not_null]
