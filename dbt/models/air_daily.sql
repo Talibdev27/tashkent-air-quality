@@ -2,9 +2,9 @@
 with days as (
     select
         measured_at::date as day,
-        count(pm2_5)      as hours_measured,  -- count() skips NULL hours
+        count(pm2_5)      as hours_measured,  -- count() skips NULL hours (missing or known bad)
         avg(pm2_5)        as mean_of_hours
-    from {{ source('raw', 'raw_air_hourly') }}
+    from {{ ref('air_hourly') }}
     group by 1
 ),
 

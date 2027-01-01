@@ -10,6 +10,17 @@ sources:
         description: Daily weather from Open-Meteo (weather models, not one weather station).
 
 models:
+  - name: air_hourly
+    description: Hourly PM2.5, where the known bad hours are NULL.
+    columns:
+      - name: measured_at
+        data_tests: [unique, not_null]
+      - name: pm2_5
+        description: PM2.5 in µg/m³. NULL if the hour is missing or known to be bad.
+      - name: is_known_bad
+        description: True if the hour is in the list seeds/known_bad_hours.csv.
+        data_tests: [not_null]
+
   - name: air_daily
     description: One row per day, with the daily mean PM2.5 and the answer we want to predict.
     columns:
@@ -19,7 +30,7 @@ models:
         description: How many hours have a number. A complete day has 24.
         data_tests: [not_null]
       - name: pm2_5_mean
-        description: Daily mean in µg/m³. NULL if any hour is missing.
+        description: Daily mean in µg/m³. NULL if any hour is missing or known to be bad.
       - name: is_unhealthy
         description: True if the mean is above the WHO daily guideline (15). NULL if there is no mean.
 

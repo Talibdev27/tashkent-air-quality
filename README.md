@@ -4,7 +4,7 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** steps 1 to 4 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). Step 5 has started: there are two first charts. Nothing is predicted yet.
+**Status:** steps 1 to 4 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). Step 5 has started: there are two first charts. Nothing is predicted yet.
 
 ## Run it
 
@@ -35,7 +35,7 @@ From October to March, about 3 of 4 days or more are unhealthy. In July and Augu
 
 **Limit:** these PM2.5 numbers come from a computer model of the atmosphere, not from a street sensor. The weather numbers also come from weather models, not from one weather station.
 
-**Known problem:** from 2022-12-13 17:00 to 2022-12-16 04:00 (60 hours) the PM2.5 values are almost 0. This is very probably a data mistake ([chart](docs/charts/strange_week_2022_12.png)). These hours are still in the tables.
+**Known problem:** from 2022-12-13 17:00 to 2022-12-16 04:00 (60 hours) the PM2.5 values are almost 0. This is very probably a data mistake ([chart](docs/charts/strange_week_2022_12.png)). The raw table keeps them, but dbt marks them as missing ([list](dbt/seeds/known_bad_hours.csv)), so 4 days have no daily mean. A test looks for new cases like this.
 
 ## Roadmap
 
