@@ -4,7 +4,7 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** steps 1 to 5 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). There are two first charts, and a comparison with a real sensor (`analytics.model_vs_sensor_daily`). Step 6 has started: `analytics.air_features` has the clues for the model, and every clue comes from the days before the predicted day (a test checks this). Nothing is predicted yet.
+**Status:** steps 1 to 5 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). There are two first charts, and a comparison with a real sensor (`analytics.model_vs_sensor_daily`). Step 6 has started: `analytics.air_features` has the clues for the model, and every clue comes from the days before the predicted day (a test checks this). `src/baseline.py` scores the simplest forecast, "same as yesterday", on 2026. There is no machine learning model yet.
 
 ## Run it
 
@@ -22,6 +22,7 @@ python3 src/load_weather.py          # save the weather of all the same days
 python3 src/load_sensor.py           # save a real sensor's hours, to compare (until 2025-03-04)
 docker compose run --rm dbt build    # make the clean daily tables and test them
 python3 src/make_charts.py           # draw the charts in docs/charts/
+python3 src/baseline.py              # score the simplest forecast on the days of 2026
 ```
 
 ## First charts
@@ -42,6 +43,17 @@ From October to March, about 3 of 4 days or more are unhealthy. In July and Augu
 They give the same answer (unhealthy or not) on 69% of these days. The model numbers are about half of the sensor numbers, and they miss 194 of the 583 days that the sensor calls unhealthy. So a forecast made from the model numbers says what the **model** will show, and the real air can be worse.
 
 The sensor is one point, about 7 km from our model point, and its public files stop on 2025-03-04.
+
+## The baseline to beat
+
+The exam is the 365 days of 2026 (210 unhealthy). No model may learn from them.
+
+| Simple rule | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Always say "unhealthy" | 0.575 | 0.575 | 1.000 | 0.730 |
+| Same as yesterday | 0.767 | 0.799 | 0.795 | 0.797 |
+
+"Same as yesterday" misses 43 of the 210 unhealthy days and gives 42 false alarms. The answers are the atmosphere model's numbers, not a street sensor's.
 
 ## Data
 
