@@ -61,3 +61,12 @@ models:
       - name: sensor_mean
         description: Daily mean of the sensor in µg/m³.
         data_tests: [not_null]
+
+  - name: air_features
+    description: One row per day to predict, with clues from the days before it. Early days and days near missing data have NULL clues.
+    columns:
+      - name: day
+        description: The day we want to predict.
+        data_tests: [unique, not_null]
+      - name: is_unhealthy
+        description: The answer. NULL if the day has no daily mean.

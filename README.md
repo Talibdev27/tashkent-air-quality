@@ -4,7 +4,7 @@
 
 "Unhealthy" means the average PM2.5 (very small dust) for the day is above 15 µg/m³, the World Health Organization's daily guideline.
 
-**Status:** steps 1 to 5 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). There are two first charts, and a comparison with a real sensor (`analytics.model_vs_sensor_daily`). Nothing is predicted yet.
+**Status:** steps 1 to 5 of the roadmap are done. Python scripts get hourly PM2.5 and daily weather (temperature, wind, rain) and save them in Postgres, from 2022-08-04 until yesterday. dbt removes known bad hours (`analytics.air_hourly`), makes one clean, tested row per day (`analytics.air_daily`) and joins the weather of the same day (`analytics.air_weather_daily`). There are two first charts, and a comparison with a real sensor (`analytics.model_vs_sensor_daily`). Step 6 has started: `analytics.air_features` has the clues for the model, and every clue comes from the days before the predicted day (a test checks this). Nothing is predicted yet.
 
 ## Run it
 
